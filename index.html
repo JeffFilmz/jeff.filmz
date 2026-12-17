@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Jeff Filmz | Film, photography, and creative content</title>
+<meta name="description" content="Jeff Filmz is an independent filmmaker and photographer creating cinematic video, photography, and creative content.">
+<meta property="og:title" content="Jeff Filmz">
+<meta property="og:description" content="Independent filmmaker and photographer. Video production, photography, and creative content.">
+<meta property="og:type" content="website">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<noscript><style>.rv{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header" id="header">
+  <a class="brand" href="/" aria-label="Home"><img id="logo" alt="" hidden><span class="wordmark" id="wordmark">Jeff Filmz</span></a>
+  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main"><a href="/#work">Work</a><a href="/#services">Services</a><a href="/#about">About</a><a href="/contact" data-nav="contact">Contact</a></nav>
+</header>
+<main id="main">
+  <section class="hero" id="top" aria-label="Showreel">
+    <div class="hero-bg" id="heroBg"></div>
+    <video class="hero-video" id="heroVideo" muted loop playsinline preload="auto" aria-hidden="true"></video>
+    <div class="hero-shade"></div>
+    <div class="hero-text">
+      <h1 class="h-in" id="heroTitle">JEFF FILMZ</h1>
+      <p class="h-in h-in-2" id="heroTagline">Film, photography, and creative content</p>
+    </div>
+    <div class="vcontrols" id="vcontrols">
+      <button type="button" class="vbtn" id="playBtn" aria-label="Pause video">
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+      </button>
+      <button type="button" class="vbtn" id="muteBtn" aria-label="Turn sound on">
+        <svg class="i-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <svg class="i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 010 6M18 6.5a8 8 0 010 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="section about" id="about">
+    <div class="about-copy rv">
+      <h2 id="aboutHeading">A little about me.</h2>
+      <div class="prose" id="aboutText"></div>
+      <a class="btn" href="/contact">Work with me</a>
+    </div>
+    <figure class="about-img rv" id="aboutImgWrap" hidden><img id="aboutImg" alt=""></figure>
+  </section>
+
+  <section class="section work" id="work">
+    <div class="sec-head rv"><h2 id="workHeading">Selected work</h2>
+      <div class="tabs" role="group" aria-label="Filter work">
+        <button type="button" class="tab" data-filter="all" aria-pressed="true">All work</button>
+        <button type="button" class="tab" data-filter="video" aria-pressed="false">Videos</button>
+        <button type="button" class="tab" data-filter="photo" aria-pressed="false">Photos</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="empty" id="empty" hidden>Nothing here yet. New work is added regularly.</p>
+  </section>
+
+  <section class="section services" id="services">
+    <div class="sec-head rv"><h2 id="servicesHeading">Services</h2></div>
+    <p class="lede rv" id="servicesIntro"></p>
+    <div class="svc-grid" id="svcGrid"></div>
+  </section>
+
+  <section class="section cta" id="contact">
+    <h2 class="rv" id="ctaHeading">Have a project in mind?</h2>
+    <p class="rv" id="ctaIntro"></p>
+    <a class="btn rv" href="/contact">Start a project</a>
+  </section>
+</main>
+<footer class="site-footer"><p>&copy; <span id="year"></span> <span data-site-name>Jeff Filmz</span>. All rights reserved.</p><ul class="socials" id="footSocials"></ul></footer>
+<dialog class="lightbox" id="lightbox" aria-label="Project details">
+  <button type="button" class="lb-close" id="lbClose" aria-label="Close project">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </button>
+  <div class="lb-inner" id="lbBody"></div>
+</dialog>
+<!--SITE_DATA-->
+<script src="/main.js"></script>
+</body>
+</html>

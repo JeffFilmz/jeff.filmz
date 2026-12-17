@@ -1,0 +1,32 @@
+{
+  "siteName": "Jeff Filmz",
+  "logo": "",
+  "logoMaxHeight": 42,
+  "heroTitle": "JEFF FILMZ",
+  "heroTagline": "Film, photography, and creative content",
+  "heroVideoUrl": "",
+  "heroPoster": "",
+  "aboutHeading": "A little about me.",
+  "aboutText": "I'm Jeff, a filmmaker and creative focused on capturing authentic moments, stories, and vibes through film.",
+  "aboutImage": "",
+  "workHeading": "Selected work",
+  "servicesHeading": "Services",
+  "servicesIntro": "Thoughtful visuals made to tell your story, showcase your brand, and make an impression.",
+  "services": [
+    { "title": "Video Production", "description": "From concept to final cut, I create cinematic videos for brands, businesses, and personal projects." },
+    { "title": "Photography", "description": "Intentional photos that capture people, products, events, and the details in between." },
+    { "title": "Creative Content", "description": "Social-first visuals, short-form edits, and content built to help your story stand out." }
+  ],
+  "contactHeading": "Have a project in mind?",
+  "contactIntro": "Tell me what you're making and when you need it. I'll reply with next steps.",
+  "contactEmail": "",
+  "contactPhone": "",
+  "formAccessKey": "",
+  "projectTypes": ["Video production", "Photography", "Creative content", "Something else"],
+  "budgetRanges": ["Under $1,000", "$1,000 – $3,000", "$3,000 – $7,500", "$7,500+", "Not sure yet"],
+  "socials": [
+    { "label": "Instagram", "url": "" },
+    { "label": "YouTube", "url": "" },
+    { "label": "Vimeo", "url": "" }
+  ]
+}
