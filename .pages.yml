@@ -1,0 +1,78 @@
+# Pages CMS configuration. Every field below is read by the live website.
+media:
+  - name: uploads
+    label: Photos and videos
+    input: uploads
+    output: /uploads
+    categories: [image, video]
+    rename: safe
+
+content:
+  - name: site_settings
+    label: Site settings
+    type: file
+    path: content/settings.json
+    format: json
+    fields:
+      - { name: siteName, label: Site name, type: string }
+      - { name: logo, label: Logo (leave empty to show the name as text), type: image, options: { media: uploads } }
+      - { name: logoMaxHeight, label: Logo height in pixels, type: number }
+      - { name: heroTitle, label: Big title on the home page, type: string }
+      - { name: heroTagline, label: Line under the title, type: string }
+      - { name: heroVideoUrl, label: Hero video (short MP4 file, under 10 MB), type: file, options: { media: uploads } }
+      - { name: heroPoster, label: Hero background image (shown before the video loads or if there is no video), type: image, options: { media: uploads } }
+      - { name: aboutHeading, label: About heading, type: string }
+      - { name: aboutText, label: About text (blank line = new paragraph), type: text }
+      - { name: aboutImage, label: About photo (optional), type: image, options: { media: uploads } }
+      - { name: workHeading, label: Work section heading, type: string }
+      - { name: servicesHeading, label: Services heading, type: string }
+      - { name: servicesIntro, label: Services intro sentence, type: text }
+      - name: services
+        label: Services
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Service name, type: string }
+          - { name: description, label: Description, type: text }
+      - { name: contactHeading, label: Contact heading, type: string }
+      - { name: contactIntro, label: Contact intro sentence, type: text }
+      - { name: contactEmail, label: Contact email shown on the site, type: string }
+      - { name: contactPhone, label: Phone (optional), type: string }
+      - { name: formAccessKey, label: Contact form access key (from web3forms.com), type: string }
+      - { name: projectTypes, label: Contact form - project type choices, type: string, list: true }
+      - { name: budgetRanges, label: Contact form - budget range choices, type: string, list: true }
+      - name: socials
+        label: Social media links (empty links are hidden)
+        type: object
+        list: true
+        fields:
+          - { name: label, label: Name (e.g. Instagram), type: string }
+          - { name: url, label: Full link (https://...), type: string }
+
+  - name: projects
+    label: Portfolio projects
+    type: collection
+    path: content/projects
+    format: json
+    filename: "{primary}.json"
+    view:
+      primary: title
+      fields: [category, subtitle, year]
+    fields:
+      - { name: title, label: Project title, type: string, required: true }
+      - name: category
+        label: Is this a video or a photo project?
+        type: select
+        required: true
+        options:
+          values:
+            - { label: Video, value: video }
+            - { label: Photo, value: photo }
+      - { name: subtitle, label: Type of project (e.g. Automotive), type: string }
+      - { name: year, label: Year, type: number }
+      - { name: order, label: Position on the site (1 = first and largest), type: number }
+      - { name: thumbnail, label: Cover image, type: image, options: { media: uploads } }
+      - { name: videoUrl, label: Video link (YouTube or Vimeo page link), type: string }
+      - { name: gallery, label: More photos (for photo projects), type: image, list: true, options: { media: uploads } }
+      - { name: description, label: Short description, type: text }
+      - { name: details, label: Extra details (optional), type: text }
