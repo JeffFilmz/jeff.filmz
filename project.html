@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:type" content="article">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<noscript><style>.rv{opacity:1!important;transform:none!important}</style></noscript>
+</head>
+<body data-page="project">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header" id="header">
+  <a class="brand" href="/" aria-label="Home"><img id="logo" alt="" hidden><span class="wordmark" id="wordmark">Jeff Filmz</span></a>
+  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span></button>
+</header>
+<div class="menu" id="menu" inert>
+  <div class="menu-inner">
+    <div class="menu-info">
+      <p class="menu-kicker">Let's talk</p>
+      <div class="menu-contact" id="menuContact"></div>
+      <ul class="socials" id="menuSocials"></ul>
+    </div>
+    <nav id="nav" aria-label="Main">
+      <a href="/work" style="--i:0">Work</a>
+      <a href="/#services" style="--i:1">Services</a>
+      <a href="/#about" style="--i:2">About</a>
+      <a href="/contact" style="--i:3" data-nav="contact">Contact</a>
+    </nav>
+  </div>
+</div>
+<main id="main" class="project">
+  <header class="p-head">
+    <a class="back rv" href="/work">Back to work</a>
+    <h1 class="rv" id="pTitle"></h1>
+    <p class="p-sub rv" id="pSub"></p>
+  </header>
+  <div class="p-media rv" id="pMedia"></div>
+  <section class="p-body">
+    <dl class="p-meta rv" id="pMeta"></dl>
+    <div class="p-text rv" id="pText"></div>
+  </section>
+  <section class="p-story" id="pStory"></section>
+  <section class="p-more" id="pMore"></section>
+  <section class="p-credits rv" id="pCredits" hidden></section>
+  <section class="p-cta rv" id="pCta"></section>
+  <nav class="p-next rv" id="pNext" aria-label="Next project" hidden></nav>
+</main>
+<footer class="site-footer"><p>&copy; <span id="year"></span> <span data-site-name>Jeff Filmz</span>. All rights reserved.</p><ul class="socials" id="footSocials"></ul></footer>
+<!--SITE_DATA-->
+<script src="/main.js"></script>
+</body>
+</html>

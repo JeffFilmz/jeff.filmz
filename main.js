@@ -23,12 +23,12 @@
   }
 
   /* Video link parsing (YouTube, Vimeo, or a direct file) */
-  function parseVideo(url) {
+  function parseVideo(url, auto) {
     url = safe(url); if (!url) return null;
     var m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/))([\w-]{11})/);
-    if (m) return { type: 'iframe', src: 'https://www.youtube-nocookie.com/embed/' + m[1] + '?autoplay=1&rel=0' };
+    if (m) return { type: 'iframe', src: 'https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0' + (auto ? '&autoplay=1' : '') };
     m = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/([a-z0-9]+))?/i);
-    if (m) return { type: 'iframe', src: 'https://player.vimeo.com/video/' + m[1] + '?autoplay=1' + (m[2] ? '&h=' + m[2] : '') };
+    if (m) { var q = [m[2] ? 'h=' + m[2] : '', auto ? 'autoplay=1' : ''].filter(Boolean).join('&'); return { type: 'iframe', src: 'https://player.vimeo.com/video/' + m[1] + (q ? '?' + q : '') }; }
     if (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(url)) return { type: 'file', src: url };
     return null;
   }
@@ -38,11 +38,19 @@
     var h = $('#header');
     var onScroll = function () { h.classList.toggle('scrolled', window.scrollY > 40); };
     onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
-    var btn = $('#menuBtn'), nav = $('#nav');
-    btn.addEventListener('click', function () {
-      var open = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Close' : 'Menu';
-    });
-    $$('a', nav).forEach(function (a) { a.addEventListener('click', function () { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); btn.textContent = 'Menu'; }); });
+    var btn = $('#menuBtn'), menu = $('#menu'), nav = $('#nav');
+    function setMenu(open) {
+      menu.classList.toggle('open', open); menu.inert = !open;
+      document.body.classList.toggle('menu-open', open); document.body.classList.toggle('lock', open);
+      btn.setAttribute('aria-expanded', String(open)); btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    }
+    btn.addEventListener('click', function () { var open = !menu.classList.contains('open'); setMenu(open); if (open) $('a', nav).focus(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); btn.focus(); } });
+    $$('a', nav).forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+    var mc = '';
+    if (S.contactEmail) mc += '<a href="mailto:' + esc(S.contactEmail) + '">' + esc(S.contactEmail) + '</a>';
+    if (S.contactPhone) mc += '<a href="tel:' + esc(String(S.contactPhone).replace(/[^\d+]/g, '')) + '">' + esc(S.contactPhone) + '</a>';
+    $('#menuContact').innerHTML = mc || '<a href="/contact">Start a project</a>';
     if (document.body.dataset.page === 'contact') { var c = $('[data-nav="contact"]'); if (c) c.setAttribute('aria-current', 'page'); }
 
     $('#wordmark').textContent = name;
@@ -97,19 +105,24 @@
     }).join('');
     setText('#ctaHeading', S.contactHeading); setText('#ctaIntro', S.contactIntro);
 
-    // Work grid + filters
+    mountWork({ limit: Number(S.homeWorkCount) > 0 ? Number(S.homeWorkCount) : 6, feat: true, tags: false });
+  }
+
+  /* Work grid with filters (home page shows a few, the Work page shows all) */
+  function card(p, i, feat, showTags) {
+    var t = safe(p.thumbnail), meta = [p.subtitle, p.year].filter(Boolean).join(', '), tg = (p.tags || []).filter(Boolean).slice(0, 4).join(', ');
+    return '<a class="card rv' + (feat ? ' feat' : '') + '" href="/work/' + esc(p.slug) + '" style="--d:' + ((i % 3) * 70) + 'ms">' +
+      '<span class="media">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '<span class="ph"></span>') +
+      (p.category === 'video' ? '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>' : '') + '</span>' +
+      '<span class="cap"><span class="t">' + esc(p.title) + '</span><span class="m">' + esc(meta) + '</span>' +
+      (showTags && tg ? '<span class="tg">' + esc(tg) + '</span>' : '') + '</span></a>';
+  }
+  function mountWork(o) {
     var grid = $('#grid'), empty = $('#empty'), filter = 'all';
-    var thumbs = function (p) { return safe(p.thumbnail); };
-    function card(p, i, feat) {
-      var t = thumbs(p), meta = [p.subtitle, p.year].filter(Boolean).join(', ');
-      return '<button type="button" class="card rv' + (feat ? ' feat' : '') + '" data-slug="' + esc(p.slug) + '" style="--d:' + ((i % 3) * 70) + 'ms">' +
-        '<span class="media">' + (t ? '<img src="' + esc(t) + '" alt="" loading="lazy">' : '<span class="ph"></span>') +
-        (p.category === 'video' ? '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></span>' : '') + '</span>' +
-        '<span class="cap"><span class="t">' + esc(p.title) + '</span><span class="m">' + esc(meta) + '</span></span></button>';
-    }
     function render() {
       var list = P.filter(function (p) { return filter === 'all' || p.category === filter; });
-      grid.innerHTML = list.map(function (p, i) { return card(p, i, i === 0 && list.length >= 3); }).join('');
+      if (o.limit) list = list.slice(0, o.limit);
+      grid.innerHTML = list.map(function (p, i) { return card(p, i, o.feat && i === 0 && list.length >= 3, o.tags); }).join('');
       grid.hidden = !list.length; empty.hidden = list.length > 0;
       $$('.media img', grid).forEach(function (img) { img.addEventListener('error', function () { var ph = document.createElement('span'); ph.className = 'ph'; img.replaceWith(ph); }); });
       reveal(grid);
@@ -122,23 +135,70 @@
       });
     });
     render();
+  }
 
-    // Lightbox
-    var dlg = $('#lightbox'), body = $('#lbBody');
-    function open(slug) {
-      var p = P.filter(function (x) { return x.slug === slug; })[0]; if (!p) return;
-      var media = '', isVideo = p.category === 'video' || p.videoUrl, vid = parseVideo(p.videoUrl);
-      if (isVideo && vid && vid.type === 'iframe') media = '<div class="frame"><iframe src="' + esc(vid.src) + '" title="' + esc(p.title) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>';
-      else if (isVideo && vid) media = '<div class="frame"><video src="' + esc(vid.src) + '" controls autoplay playsinline></video></div>';
-      else if (isVideo) media = (thumbs(p) ? '<img class="shot" src="' + esc(thumbs(p)) + '" alt="">' : '') + '<p class="lb-note">The video for this project is coming soon.</p>';
-      else media = [p.thumbnail].concat(p.gallery || []).map(safe).filter(Boolean).map(function (u) { return '<img class="shot" src="' + esc(u) + '" alt="' + esc(p.title) + '" loading="lazy">'; }).join('') || '<p class="lb-note">Photos for this project are coming soon.</p>';
-      body.innerHTML = media + '<div class="lb-text"><h2>' + esc(p.title) + '</h2><p class="lb-meta">' + esc([p.subtitle, p.year].filter(Boolean).join(', ')) + '</p>' + paras(p.description) + paras(p.details) + '</div>';
-      document.body.classList.add('lock'); dlg.showModal(); dlg.scrollTop = 0;
+  /* Work page */
+  function work() {
+    document.title = 'Work | ' + name;
+    setText('#wHeading', S.workPageHeading); setText('#wIntro', S.workPageIntro);
+    setText('#ctaHeading', S.contactHeading); setText('#ctaIntro', S.contactIntro);
+    mountWork({ limit: 0, feat: false, tags: true });
+  }
+
+  /* Project page */
+  function project() {
+    var idx = -1; P.forEach(function (x, i) { if (x.slug === D.current) idx = i; });
+    var p = P[idx]; if (!p) { location.replace('/work'); return; }
+    document.title = p.title + ' | ' + name;
+    $('#pTitle').textContent = p.title;
+    $('#pSub').textContent = [p.subtitle, p.year].filter(Boolean).join(', ');
+    var isVideo = p.category === 'video' || !!p.videoUrl, vid = parseVideo(p.videoUrl), th = safe(p.thumbnail);
+    var frame = function (v, title) {
+      return v.type === 'iframe'
+        ? '<div class="frame"><iframe src="' + esc(v.src) + '" title="' + esc(title) + '" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>'
+        : '<div class="frame"><video src="' + esc(v.src) + '"' + (th ? ' poster="' + esc(th) + '"' : '') + ' controls playsinline preload="metadata"></video></div>';
+    };
+    var lead = '';
+    if (isVideo && vid) lead = frame(vid, p.title);
+    else if (th) lead = '<img src="' + esc(th) + '" alt="' + esc(p.title) + '">' + (isVideo ? '<p class="lb-note">The video for this project is coming soon.</p>' : '');
+    else if (isVideo) lead = '<p class="lb-note">The video for this project is coming soon.</p>';
+    if (lead) $('#pMedia').innerHTML = lead; else $('#pMedia').hidden = true;
+
+    var meta = [['Year', p.year], ['Type', p.category === 'photo' ? 'Photography' : 'Video'], ['Client', p.client], ['Role', p.role]]
+      .filter(function (r) { return r[1]; }).map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
+    $('#pMeta').innerHTML = meta; if (!meta) $('#pMeta').hidden = true;
+    var tags = (p.tags || []).filter(Boolean);
+    $('#pText').innerHTML = (p.description ? '<h2>Project overview</h2>' + paras(p.description) : '') +
+      (tags.length ? '<h3 class="p-tags-title">Services</h3><ul class="tags">' + tags.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>' : '') +
+      '<a class="btn" href="/contact">Get in touch</a>' +
+      (p.details ? '<h2>Behind the project</h2>' + paras(p.details) : '');
+
+    // Free-form story: sections appear in the order they are added in the dashboard
+    $('#pStory').innerHTML = (p.sections || []).map(function (s) {
+      if (!s) return '';
+      var h = '', imgs = [s.image, s.image2].map(safe).filter(Boolean), v = parseVideo(s.video);
+      if (s.heading || s.text) h += '<div class="story-text rv">' + (s.heading ? '<h2>' + esc(s.heading) + '</h2>' : '') + paras(s.text) + '</div>';
+      if (imgs.length) h += '<div class="story-media rv n' + imgs.length + '">' + imgs.map(function (u) { return '<img src="' + esc(u) + '" alt="" loading="lazy">'; }).join('') + '</div>';
+      if (v) h += '<div class="story-media rv n1">' + frame(v, p.title) + '</div>';
+      return h;
+    }).join('');
+
+    var more = (p.moreVideos || []).map(function (u) { return parseVideo(u); }).filter(Boolean).map(function (v) { return frame(v, p.title); }).join('');
+    var shots = (p.gallery || []).map(safe).filter(Boolean).map(function (u) { return '<figure class="shot rv"><img src="' + esc(u) + '" alt="" loading="lazy"></figure>'; }).join('');
+    $('#pMore').innerHTML = more + (shots ? '<div class="gallery' + ((p.gallery || []).length === 1 ? ' one' : '') + '">' + shots + '</div>' : '');
+    $$('#pMore img, #pMedia > img, #pStory img').forEach(function (im) { im.addEventListener('error', function () { var f = im.closest('figure'); (f || im).remove(); }); });
+
+    var credits = (p.credits || []).filter(function (c) { return c && c.name; });
+    if (credits.length) {
+      $('#pCredits').innerHTML = '<h2>Credits</h2><dl class="credit-list">' + credits.map(function (c) { return '<div><dt>' + esc(c.role) + '</dt><dd>' + esc(c.name) + '</dd></div>'; }).join('') + '</dl>';
+      $('#pCredits').hidden = false;
     }
-    grid.addEventListener('click', function (e) { var c = e.target.closest('.card'); if (c) open(c.dataset.slug); });
-    $('#lbClose').addEventListener('click', function () { dlg.close(); });
-    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener('close', function () { body.innerHTML = ''; document.body.classList.remove('lock'); });
+    $('#pCta').innerHTML = '<h2>' + esc(S.contactHeading || 'Have a project in mind?') + '</h2><a class="btn btn-solid" href="/contact">Start a project</a>';
+    if (P.length > 1) {
+      var nx = P[(idx + 1) % P.length];
+      $('#pNext').innerHTML = '<span>Next project</span><a href="/work/' + esc(nx.slug) + '">' + esc(nx.title) + '</a>';
+      $('#pNext').hidden = false;
+    }
   }
 
   /* Contact page */
@@ -178,7 +238,7 @@
 
   try {
     common();
-    document.body.dataset.page === 'contact' ? contact() : home();
+    var pg = document.body.dataset.page; pg === 'contact' ? contact() : pg === 'project' ? project() : pg === 'work' ? work() : home();
   } catch (err) {
     console.error(err);
   } finally {
